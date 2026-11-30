@@ -1804,8 +1804,8 @@ function ExcelImport({ onImport, onClose, people }) {
 
 // ── TeamManager ───────────────────────────────────────────
 var NATIONALITY_OPTIONS = ["Italiana","Spagnola","Altra"];
-var EMPTY_USER = {id:"",name:"",firstName:"",lastName:"",role:"",phone:"",email:"",docType:"Passaporto",docNum:"",docExpiry:"",nationality:"Italiana",tshirt:"M",jacket:"M",pants:"M",hoodie:"M",tshirtQty:0,jacketQty:0,pantsQty:0,hoodieQty:0,tshirtDelivered:0,jacketDelivered:0,pantsDelivered:0,hoodieDelivered:0,notes:"",pin:"",username:"",address:"",airport:"",isAdmin:false,perms:{}};
-var ROLE_SUGGESTIONS = ["Team Manager","Capotecnico","Elettronico","Meccanico","Aiutante","Autista","Sospensionista","Gommista","Media","Pilota"];
+var EMPTY_USER = {id:"",name:"",firstName:"",lastName:"",role:"",phone:"",email:"",docType:"Passaporto",docNum:"",docExpiry:"",nationality:"Italiana",tshirt:"M",jacket:"M",pants:"M",hoodie:"M",tshirtQty:0,jacketQty:0,pantsQty:0,hoodieQty:0,tshirtDelivered:0,jacketDelivered:0,pantsDelivered:0,hoodieDelivered:0,notes:"",pin:"",squad:"",username:"",address:"",airport:"",isAdmin:false,perms:{}};
+var ROLE_SUGGESTIONS = ["Team Manager","Capotecnico","Elettronico","Meccanico","Aiutante","Autista","Sospensionista","Gommista","Media","Pilota Moto4","Pilota Moto3"];
 
 function TeamManager({ people, setPeople, setConfirmDeleteUser, showToast, currentUser }) {
   var [showForm, setShowForm] = useState(false);
@@ -1909,6 +1909,7 @@ function TeamManager({ people, setPeople, setConfirmDeleteUser, showToast, curre
           hoodie: get(row,"Taglia Felpa"),
           username: username,
           pin: get(row,"Password"),
+          squad: get(row,"Squadra"),
           notes: get(row,"Note"),
         };
         if (existing) { person = Object.assign({}, existing, person); updated++; } else created++;
@@ -1939,6 +1940,7 @@ function TeamManager({ people, setPeople, setConfirmDeleteUser, showToast, curre
           <div><label style={lbl}>Nome *</label><input value={form.firstName||""} onChange={function(e){set("firstName",e.target.value);}} placeholder="es. Mario" style={inp}/></div>
           <div><label style={lbl}>Cognome</label><input value={form.lastName||""} onChange={function(e){set("lastName",e.target.value);}} placeholder="es. Rossi" style={inp}/></div>
           <div style={{gridColumn:"1/-1"}}><label style={lbl}>Ruolo</label><input list="roles-list" value={form.role} onChange={function(e){set("role",e.target.value);}} placeholder="es. Meccanico (scegli o scrivi)" style={inp}/><datalist id="roles-list">{ROLE_SUGGESTIONS.map(function(r){return <option key={r} value={r}/>;})}</datalist></div>
+          <div style={{gridColumn:"1/-1"}}><label style={lbl}>Squadra (chi segui)</label><input value={form.squad||""} onChange={function(e){set("squad",e.target.value);}} placeholder="es. Capotecnico Dotta; Elettronico Gabarrini" style={inp}/></div>
           <div><label style={lbl}>Telefono</label><input value={form.phone||""} onChange={function(e){set("phone",e.target.value);}} placeholder="+39 333..." style={inp}/></div>
           <div><label style={lbl}>Email</label><input value={form.email||""} onChange={function(e){set("email",e.target.value);}} placeholder="nome@email.com" style={inp}/></div>
           <div>
@@ -2054,6 +2056,7 @@ function TeamManager({ people, setPeople, setConfirmDeleteUser, showToast, curre
               <div style={{flex:1,minWidth:0}}>
                 <div style={{fontWeight:800,fontSize:15,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{p.name}</div>
                 <div style={{fontSize:11,color:"#7090c0"}}>{p.role}</div>
+                {p.squad && <div style={{fontSize:11,color:"#64b5f6",marginTop:2}}>🏍️ {p.squad}</div>}
               </div>
               <button onClick={function(){openEdit(p);}} style={{background:"#1e3a8a22",border:"1px solid #1e3a8a44",color:"#4a9eff",borderRadius:6,padding:"5px 10px",cursor:"pointer",fontSize:12}}>✏️</button>
               {p.username && p.pin && <button onClick={function(){shareWhatsApp(p);}} title="Invia credenziali su WhatsApp" style={{background:"#14532d22",border:"1px solid #4caf5044",color:"#4caf50",borderRadius:6,padding:"5px 10px",cursor:"pointer",fontSize:12}}>📤</button>}
@@ -2509,7 +2512,7 @@ export default function App() {
     setGlobalResults(results);
   }
 
-  var NAV=[{k:"overview",l:"📊"},{k:"person",l:"👤"},{k:"event",l:"🏁"},{k:"checklist",l:"📋",perm:"checklist"},{k:"control",l:"🧭",perm:"checklist"},{k:"truck",l:"🚛",perm:"viewAll"},{k:"bookingsdb",l:"🔑",adminOnly:true},{k:"add",l:"➕",adminOnly:true},{k:"flights",l:"🗺️",perm:"flights"},{k:"costs",l:"💰",perm:"costs"},{k:"export",l:"📥",perm:"export"},{k:"pdf2xls",l:"🤖",adminOnly:true},{k:"gallery",l:"🖼️"},{k:"team",l:"⚙️",adminOnly:true},{k:"profile",l:"🪪"}];
+  var NAV=[{k:"overview",l:"📊"},{k:"person",l:"👤"},{k:"event",l:"🏁"},{k:"checklist",l:"📋",perm:"checklist"},{k:"control",l:"🧭",perm:"checklist"},{k:"truck",l:"🚛",perm:"viewAll"},{k:"bookingsdb",l:"🔑",adminOnly:true},{k:"add",l:"➕",adminOnly:true},{k:"flights",l:"🗺️",perm:"flights"},{k:"flightreport",l:"✈️",adminOnly:true},{k:"costs",l:"💰",perm:"costs"},{k:"export",l:"📥",perm:"export"},{k:"pdf2xls",l:"🤖",adminOnly:true},{k:"gallery",l:"🖼️"},{k:"team",l:"⚙️",adminOnly:true},{k:"profile",l:"🪪"}];
 
   if (!fbLoaded) return (
     <div style={{position:"fixed",inset:0,background:"#0a0a0f",display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",gap:16}}>
@@ -2867,6 +2870,7 @@ export default function App() {
             )}
 
             <FlightNews flights={myFlightNews} userId={currentUser && currentUser.id}/>
+            {isAdmin && <FlightAlertBanner onOpen={function(){nav("flightreport");}}/>}
 
             {/* Banner prenotazioni mancanti per il prossimo evento (solo admin) */}
             {can(currentUser,"checklist") && nextEv && !eventInProgress && (function(){
@@ -3284,6 +3288,10 @@ export default function App() {
 
         {view==="flights" && can(currentUser,"flights") && (
           <FlightPlanner people={people} bookings={bookings}/>
+        )}
+
+        {view==="flightreport" && isAdmin && (
+          <FlightReport/>
         )}
 
         {view==="team" && isAdmin && (
@@ -4285,6 +4293,109 @@ function parseDocDate(v) {
 function fmtDocDate(d) { return String(d.getDate()).padStart(2,"0")+"/"+String(d.getMonth()+1).padStart(2,"0")+"/"+d.getFullYear(); }
 
 // ── Avviso in app: volo assegnato o modificato (visto/non visto per dispositivo) ──
+// ── Report voli (ricerca automatica giornaliera, solo admin) ─────────
+function fmtFlightTime(t) {
+  var m = String(t||"").match(/^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2})/);
+  if (!m) return "";
+  var d = new Date(+m[1], +m[2]-1, +m[3]);
+  return ["dom","lun","mar","mer","gio","ven","sab"][d.getDay()]+" "+m[3]+"/"+m[2]+" "+m[4]+":"+m[5];
+}
+function FlightAlertBanner({ onOpen }) {
+  var [rep, setRep] = useState(null);
+  useEffect(function(){
+    var unsub = db.collection("flightReports").orderBy("date","desc").limit(1).onSnapshot(function(snap){
+      setRep(snap.docs.length ? snap.docs[0].data() : null);
+    }, function(){});
+    return function(){ unsub(); };
+  }, []);
+  if (!rep || !rep.alerts || !rep.alerts.length) return null;
+  var seenKey = "flightAlertSeen";
+  var seen = ""; try { seen = localStorage.getItem(seenKey) || ""; } catch(e) {}
+  if (seen === rep.date) return null;
+  return (
+    <div onClick={function(){ try { localStorage.setItem(seenKey, rep.date); } catch(e) {} onOpen(); }} style={{cursor:"pointer",background:"#001a0a",border:"2px solid #4caf5066",borderRadius:12,padding:"12px 16px",marginBottom:16,display:"flex",gap:12,alignItems:"center"}}>
+      <div style={{fontSize:20}}>✈️</div>
+      <div style={{fontSize:13,fontWeight:700,color:"#4caf50"}}>Voli trovati nel budget: {rep.alerts.map(function(a){return a.round+" "+a.price+" €";}).join(" · ")}. Tocca per vedere il report.</div>
+    </div>
+  );
+}
+function FlightReport() {
+  var [reports, setReports] = useState([]);
+  var [busy, setBusy] = useState(false);
+  var [msg, setMsg] = useState("");
+  useEffect(function(){
+    var unsub = db.collection("flightReports").orderBy("date","desc").limit(14).onSnapshot(function(snap){
+      setReports(snap.docs.map(function(d){ return d.data(); }));
+    }, function(e){ setMsg("Impossibile leggere i report: "+e.message); });
+    return function(){ unsub(); };
+  }, []);
+  async function runNow() {
+    setBusy(true); setMsg("");
+    try {
+      var u = auth.currentUser; if (!u) { setMsg("Accedi di nuovo."); setBusy(false); return; }
+      var token = await u.getIdToken();
+      var r = await fetch("/api/flights-cron?force=1", { headers: { Authorization: "Bearer "+token } });
+      var j = await r.json().catch(function(){ return {}; });
+      setMsg(r.ok ? "Ricerca completata: "+j.checked+" tratte, "+j.searches+" ricerche usate ("+j.usedMonth+"/"+j.cap+" nel mese)." : "Errore: "+(j.error||r.status));
+    } catch(e) { setMsg("Errore: "+e.message); }
+    setBusy(false);
+  }
+  var latest = reports[0];
+  var card = {background:"#12121f",border:"1px solid #1e3a8a44",borderRadius:12,padding:14,marginBottom:12};
+  var btn = function(bg){ return {display:"inline-block",padding:"8px 12px",borderRadius:8,background:bg,color:"#fff",fontSize:12,fontWeight:700,textDecoration:"none",marginRight:6,marginTop:6}; };
+  return (
+    <div>
+      <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:12,gap:8,flexWrap:"wrap"}}>
+        <div>
+          <div style={{fontSize:18,fontWeight:900,color:"#fff"}}>✈️ Report voli</div>
+          <div style={{fontSize:11,color:"#7090c0"}}>{latest ? "Ultimo aggiornamento: "+new Date(latest.generatedAt).toLocaleString("it-IT") : "Nessun report ancora"}{latest && latest.searchesCap ? " · ricerche del mese: "+latest.searchesUsedMonth+"/"+latest.searchesCap : ""}</div>
+        </div>
+        <button onClick={runNow} disabled={busy} style={{padding:"8px 14px",borderRadius:8,border:"none",background:busy?"#333":"#1e3a8a",color:"#fff",fontWeight:700,cursor:"pointer"}}>{busy?"Ricerca in corso…":"🔄 Aggiorna ora"}</button>
+      </div>
+      {msg && <div style={{fontSize:12,color:"#ff9800",marginBottom:10}}>{msg}</div>}
+      <div style={{fontSize:11,color:"#7090c0",marginBottom:12}}>Filtri: voli diretti da Bergamo; l’andata deve atterrare in tempo per essere in circuito entro le 12:00 (ora italiana), contando il tragitto aeroporto-circuito e 40 minuti per sbarco e auto a noleggio; ritorno la domenica dopo le 18:00 più trasferimento; massimo 100 € a persona andata e ritorno. Prezzi indicativi di Google Voli: verifica sempre il prezzo finale prima di acquistare.</div>
+      {!latest && <div style={card}><div style={{fontSize:13,color:"#c0c0d0"}}>Il primo report arriva dopo il primo controllo automatico (ogni giorno alle 6:00) oppure premendo "Aggiorna ora". Serve la chiave SERPAPI_KEY su Vercel.</div></div>}
+      {latest && latest.routes.map(function(r){
+        var b = r.best;
+        var tone = r.status==="onsale" ? (b && b.allOk ? "#4caf50" : "#ff9800") : (r.status==="error" ? "#ff4444" : "#7090c0");
+        return (
+          <div key={r.id} style={Object.assign({}, card, {borderColor: tone+"66"})}>
+            <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:8}}>
+              <div style={{fontSize:14,fontWeight:800,color:"#fff"}}>{r.round} · {r.from}→{r.to}</div>
+              <div style={{fontSize:11,fontWeight:700,color:tone}}>{r.status==="onsale" ? (b && b.allOk ? "NEL BUDGET ✓" : "Trovato, fuori filtro") : r.status==="nosale" ? "Non ancora in vendita" : r.status==="error" ? "Errore" : "In attesa"}</div>
+            </div>
+            <div style={{fontSize:11,color:"#7090c0",marginTop:2}}>Andata {r.outDate} · ritorno {r.retDate}</div>
+            {r.note && <div style={{fontSize:12,color:"#c0c0d0",marginTop:6}}>{r.note}</div>}
+            {b && (
+              <div style={{marginTop:8,fontSize:12,color:"#e8e8f0",lineHeight:1.6}}>
+                <div style={{fontSize:20,fontWeight:900,color:b.inBudget?"#4caf50":"#ff9800"}}>{b.price} € <span style={{fontSize:11,fontWeight:600,color:"#7090c0"}}>a persona, andata e ritorno</span></div>
+                <div>🛫 Andata: {fmtFlightTime(b.out.depTime)} → {fmtFlightTime(b.out.arrTime)} · {b.out.airline} {b.out.flightNumber} {b.okOut ? "✓ atterra entro le "+r.arriveBy : "⚠️ atterra dopo le "+r.arriveBy+" (limite per essere in circuito alle 12:00)"}</div>
+                {b.ret ? <div>🛬 Ritorno: {fmtFlightTime(b.ret.depTime)} → {fmtFlightTime(b.ret.arrTime)} · {b.ret.airline} {b.ret.flightNumber} {b.okRet ? "✓ dopo le 18:00 + trasferimento" : "⚠️ parte troppo presto"}</div> : <div style={{color:"#7090c0"}}>Ritorno: apri il link per scegliere l'orario.</div>}
+                <div>{b.inBudget ? "✓ dentro il budget" : "⚠️ oltre il budget di "+r.maxPrice+" €"}</div>
+              </div>
+            )}
+            <div>
+              {r.links && r.links.google && <a href={r.links.google} target="_blank" rel="noopener noreferrer" style={btn("#1565c0")}>Acquista · Google Voli</a>}
+              {r.links && r.links.ryanair && <a href={r.links.ryanair} target="_blank" rel="noopener noreferrer" style={btn("#073590")}>Ryanair</a>}
+              {r.links && r.links.skyscanner && <a href={r.links.skyscanner} target="_blank" rel="noopener noreferrer" style={btn("#0770e3")}>Skyscanner</a>}
+            </div>
+          </div>
+        );
+      })}
+      {reports.length > 1 && (
+        <div style={card}>
+          <div style={{fontSize:12,fontWeight:800,color:"#fff",marginBottom:6}}>Storico</div>
+          {reports.slice(1).map(function(rep){
+            var best = rep.routes.filter(function(r){return r.best;}).map(function(r){return r.round.split(" ")[0]+" "+r.best.price+"€";}).join(" · ");
+            return <div key={rep.date} style={{fontSize:11,color:"#c0c0d0",padding:"3px 0"}}>{rep.date}: {best || "nessun volo ancora in vendita"}</div>;
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
+
+
 function FlightNews({ flights, userId }) {
   var key = "flightSeen_" + (userId||"");
   var [seen, setSeen] = useState(function(){ try { return JSON.parse(localStorage.getItem(key)||"null"); } catch(e) { return null; } });
