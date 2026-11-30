@@ -1,5 +1,16 @@
 {
   "buildCommand": "npm run build",
   "outputDirectory": "build",
-  "framework": "create-react-app"
+  "framework": "create-react-app",
+  "crons": [
+    {
+      "path": "/api/flights-cron",
+      "schedule": "0 5 * * *"
+    }
+  ],
+  "functions": {
+    "api/flights-cron.js": {
+      "maxDuration": 60
+    }
+  }
 }
