@@ -47,7 +47,7 @@ async function serp(params) {
 
 // Valuta un singolo percorso. calls = contatore ricerche usate.
 async function checkRoute(r, maxPrice, counter, canCall) {
-  const out = { id: r.id, round: r.round, from: r.from, to: r.to, outDate: r.outDate, retDate: r.retDate, maxPrice: maxPrice, arriveBy: r.arriveBy, transferMin: r.transferMin, minReturnDep: r.minReturnDep,
+  const out = { id: r.id, round: r.round, group: r.group, who: r.who, early: !!r.early, from: r.from, to: r.to, outDate: r.outDate, retDate: r.retDate, maxPrice: maxPrice, arriveBy: r.arriveBy, transferMin: r.transferMin, minReturnDep: r.minReturnDep,
     checkedAt: new Date().toISOString(), status: 'nosale', links: { skyscanner: skyscannerUrl(r) } };
   if (!canCall()) { out.status = 'skipped'; out.note = 'Limite mensile di ricerche raggiunto'; return out; }
   counter.n++;
@@ -133,6 +133,7 @@ async function handler(req, res) {
       return (now - new Date(st.checkedAt)) / 86400000 >= (r.everyDays || 4) - 0.2;
     });
 
+    due.sort(function (a, b) { return a.outDate < b.outDate ? -1 : a.outDate > b.outDate ? 1 : 0; });
     const results = [];
     for (const r of due) { results.push(await checkRoute(r, r.maxPrice || cfg.MAX_PRICE_DEFAULT, counter, canCall)); }
 
@@ -156,7 +157,7 @@ async function handler(req, res) {
     // Report del giorno: unisce i risultati nuovi con l'ultimo stato noto delle altre tratte
     const merged = cfg.ROUTES.map(function (r) {
       const fresh = results.find(function (x) { return x.id === r.id; });
-      return fresh || (states[r.id] && states[r.id].lastResult) || { id: r.id, round: r.round, from: r.from, to: r.to, outDate: r.outDate, retDate: r.retDate, status: 'nosale', note: 'Non ancora controllata' };
+      return fresh || (states[r.id] && states[r.id].lastResult) || { id: r.id, round: r.round, group: r.group, who: r.who, early: !!r.early, from: r.from, to: r.to, outDate: r.outDate, retDate: r.retDate, arriveBy: r.arriveBy, maxPrice: cfg.MAX_PRICE_DEFAULT, status: 'nosale', note: 'Non ancora controllata' };
     });
     batch.set(db.collection('flightReports').doc(today), {
       date: today, generatedAt: now.toISOString(), routes: merged,

@@ -4353,7 +4353,7 @@ function FlightReport() {
         <button onClick={runNow} disabled={busy} style={{padding:"8px 14px",borderRadius:8,border:"none",background:busy?"#333":"#1e3a8a",color:"#fff",fontWeight:700,cursor:"pointer"}}>{busy?"Ricerca in corso…":"🔄 Aggiorna ora"}</button>
       </div>
       {msg && <div style={{fontSize:12,color:"#ff9800",marginBottom:10}}>{msg}</div>}
-      <div style={{fontSize:11,color:"#7090c0",marginBottom:12}}>Filtri: voli diretti da Bergamo; l’andata deve atterrare in tempo per essere in circuito entro le 12:00 (ora italiana), contando il tragitto aeroporto-circuito e 40 minuti per sbarco e auto a noleggio; ritorno la domenica dopo le 18:00 più trasferimento; massimo 100 € a persona andata e ritorno. Prezzi indicativi di Google Voli: verifica sempre il prezzo finale prima di acquistare.</div>
+      <div style={{fontSize:11,color:"#7090c0",marginBottom:12}}>Gruppi come nel Piano stagione (Bergamo, Bologna, Barcellona, Roma, Pisa/Firenze); chi può arrivare il giorno prima ha una ricerca a parte. Filtri: voli diretti; l’andata deve atterrare in tempo per essere in circuito entro le 12:00 (ora italiana), contando il tragitto aeroporto-circuito e 40 minuti per sbarco e auto a noleggio; ritorno la domenica dopo le 18:00 più trasferimento; massimo 100 € a persona andata e ritorno. Prezzi indicativi di Google Voli: verifica sempre il prezzo finale prima di acquistare.</div>
       {!latest && <div style={card}><div style={{fontSize:13,color:"#c0c0d0"}}>Il primo report arriva dopo il primo controllo automatico (ogni giorno alle 6:00) oppure premendo "Aggiorna ora". Serve la chiave SERPAPI_KEY su Vercel.</div></div>}
       {latest && latest.routes.map(function(r){
         var b = r.best;
@@ -4361,15 +4361,16 @@ function FlightReport() {
         return (
           <div key={r.id} style={Object.assign({}, card, {borderColor: tone+"66"})}>
             <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:8}}>
-              <div style={{fontSize:14,fontWeight:800,color:"#fff"}}>{r.round} · {r.from}→{r.to}</div>
+              <div style={{fontSize:14,fontWeight:800,color:"#fff"}}>{r.round} · {r.from}→{r.to}{r.group ? " · "+r.group : ""}</div>
               <div style={{fontSize:11,fontWeight:700,color:tone}}>{r.status==="onsale" ? (b && b.allOk ? "NEL BUDGET ✓" : "Trovato, fuori filtro") : r.status==="nosale" ? "Non ancora in vendita" : r.status==="error" ? "Errore" : "In attesa"}</div>
             </div>
             <div style={{fontSize:11,color:"#7090c0",marginTop:2}}>Andata {r.outDate} · ritorno {r.retDate}</div>
+            {r.who && r.who.length>0 && <div style={{fontSize:11,color:"#9fb4e0",marginTop:2}}>👥 {r.who.join(", ")}</div>}
             {r.note && <div style={{fontSize:12,color:"#c0c0d0",marginTop:6}}>{r.note}</div>}
             {b && (
               <div style={{marginTop:8,fontSize:12,color:"#e8e8f0",lineHeight:1.6}}>
                 <div style={{fontSize:20,fontWeight:900,color:b.inBudget?"#4caf50":"#ff9800"}}>{b.price} € <span style={{fontSize:11,fontWeight:600,color:"#7090c0"}}>a persona, andata e ritorno</span></div>
-                <div>🛫 Andata: {fmtFlightTime(b.out.depTime)} → {fmtFlightTime(b.out.arrTime)} · {b.out.airline} {b.out.flightNumber} {b.okOut ? "✓ atterra entro le "+r.arriveBy : "⚠️ atterra dopo le "+r.arriveBy+" (limite per essere in circuito alle 12:00)"}</div>
+                <div>🛫 Andata: {fmtFlightTime(b.out.depTime)} → {fmtFlightTime(b.out.arrTime)} · {b.out.airline} {b.out.flightNumber} {b.okOut ? "✓ atterra entro le "+r.arriveBy : "⚠️ atterra dopo le "+r.arriveBy+(r.early ? "" : " (limite per essere in circuito alle 12:00)")}</div>
                 {b.ret ? <div>🛬 Ritorno: {fmtFlightTime(b.ret.depTime)} → {fmtFlightTime(b.ret.arrTime)} · {b.ret.airline} {b.ret.flightNumber} {b.okRet ? "✓ dopo le 18:00 + trasferimento" : "⚠️ parte troppo presto"}</div> : <div style={{color:"#7090c0"}}>Ritorno: apri il link per scegliere l'orario.</div>}
                 <div>{b.inBudget ? "✓ dentro il budget" : "⚠️ oltre il budget di "+r.maxPrice+" €"}</div>
               </div>
