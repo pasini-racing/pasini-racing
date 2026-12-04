@@ -135,7 +135,14 @@ async function handler(req, res) {
 
     due.sort(function (a, b) { return a.outDate < b.outDate ? -1 : a.outDate > b.outDate ? 1 : 0; });
     const results = [];
-    for (const r of due) { results.push(await checkRoute(r, r.maxPrice || cfg.MAX_PRICE_DEFAULT, counter, canCall)); }
+    for (let i = 0; i < due.length; i += 6) {
+      const part = await Promise.all(due.slice(i, i + 6).map(function (r) {
+        return checkRoute(r, r.maxPrice || cfg.MAX_PRICE_DEFAULT, counter, canCall).catch(function (e) {
+          return { id: r.id, round: r.round, group: r.group, who: r.who, early: !!r.early, from: r.from, to: r.to, outDate: r.outDate, retDate: r.retDate, arriveBy: r.arriveBy, maxPrice: r.maxPrice || cfg.MAX_PRICE_DEFAULT, checkedAt: new Date().toISOString(), status: 'error', note: String(e.message).slice(0, 200), links: {} };
+        });
+      }));
+      part.forEach(function (x) { results.push(x); });
+    }
 
     const alerts = [];
     for (const x of results) {
