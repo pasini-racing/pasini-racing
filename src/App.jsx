@@ -2512,7 +2512,7 @@ export default function App() {
     setGlobalResults(results);
   }
 
-  var NAV=[{k:"overview",l:"📊"},{k:"person",l:"👤"},{k:"event",l:"🏁"},{k:"checklist",l:"📋",perm:"checklist"},{k:"control",l:"🧭",perm:"checklist"},{k:"truck",l:"🚛",perm:"viewAll"},{k:"bookingsdb",l:"🔑",adminOnly:true},{k:"add",l:"➕",adminOnly:true},{k:"flights",l:"🗺️",perm:"flights"},{k:"flightreport",l:"✈️",adminOnly:true},{k:"costs",l:"💰",perm:"costs"},{k:"export",l:"📥",perm:"export"},{k:"pdf2xls",l:"🤖",adminOnly:true},{k:"gallery",l:"🖼️"},{k:"team",l:"⚙️",adminOnly:true},{k:"profile",l:"🪪"}];
+  var NAV=[{k:"overview",l:"📊"},{k:"person",l:"👤"},{k:"event",l:"🏁"},{k:"checklist",l:"📋",perm:"checklist"},{k:"control",l:"🧭",perm:"checklist"},{k:"truck",l:"🚛",perm:"viewAll"},{k:"bookingsdb",l:"🔑",adminOnly:true},{k:"add",l:"➕",adminOnly:true},{k:"flights",l:"🗺️",perm:"flights"},{k:"flightreport",l:"✈️",adminOnly:true},{k:"rentals",l:"🚗",adminOnly:true},{k:"costs",l:"💰",perm:"costs"},{k:"export",l:"📥",perm:"export"},{k:"pdf2xls",l:"🤖",adminOnly:true},{k:"gallery",l:"🖼️"},{k:"team",l:"⚙️",adminOnly:true},{k:"profile",l:"🪪"}];
 
   if (!fbLoaded) return (
     <div style={{position:"fixed",inset:0,background:"#0a0a0f",display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",gap:16}}>
@@ -3292,6 +3292,10 @@ export default function App() {
 
         {view==="flightreport" && isAdmin && (
           <FlightReport/>
+        )}
+
+        {view==="rentals" && isAdmin && (
+          <RentalPlanner/>
         )}
 
         {view==="team" && isAdmin && (
@@ -4396,6 +4400,109 @@ function FlightReport() {
   );
 }
 
+
+
+var RENTAL_PLAN = [{"round": "R1", "roundName": "R1 ESTORIL", "kind": "RENT", "airport": "LISBONA", "driver": "ILARIO PASINI", "people": ["ILARIO PASINI", "DAVIDE MIGONE", "SEBASTIANO DOSSENA", "SEBASTIANO (BRESCIA)"], "pickup": "GIO 29 APRILE", "dropoff": "DOM 2 MAGGIO", "id": "R1-1"}, {"round": "R1", "roundName": "R1 ESTORIL", "kind": "RENT", "airport": "LISBONA", "driver": "LUCA TONOLINI", "people": ["LUCA TONOLINI", "RICCARDO BONOMETTI", "DAVIDE DOTTA"], "pickup": "GIO 29 APRILE", "dropoff": "DOM 2 MAGGIO", "id": "R1-2"}, {"round": "R1", "roundName": "R1 ESTORIL", "kind": "RENT", "airport": "LISBONA", "driver": "MARCO URANI", "people": ["MARCO URANI", "ENRICO (BOLOGNA)", "LORENZO PRITELLI", "LEONARDO CASADEI", "MATTEO GABARRINI"], "pickup": "GIO 29 APRILE", "dropoff": "DOM 2 MAGGIO", "id": "R1-3"}, {"round": "R1", "roundName": "R1 ESTORIL", "kind": "RENT", "airport": "LISBONA", "driver": "SAMUELE DONNINI", "people": ["SAMUELE DONNINI", "SANTIAGO FRASCA"], "pickup": "MERC 28 APRILE", "dropoff": "DOM 2 MAGGIO", "id": "R1-4"}, {"round": "R1", "roundName": "R1 ESTORIL", "kind": "UBER", "airport": null, "driver": null, "people": ["GIACOMO LAVARONI", "MATTEO (ALESSANDRIA)", "JOSEP ROMEU MARTINEZ", "GUILLEM ORDEIG SERRA", "FRAN", "DANIELE TARQUINIO", "SIMONE CORSINI"], "pickup": null, "dropoff": null, "id": "R1-5"}, {"round": "R2", "roundName": "R2 BARCELLONA", "kind": "RENT", "airport": "BARCELLONA", "driver": "ILARIO PASINI", "people": ["ILARIO PASINI", "DAVIDE MIGONE", "SEBASTIANO DOSSENA", "SEBASTIANO (BRESCIA)"], "pickup": "GIO 3 GIUGNO", "dropoff": "DOM 6 GIUGNO", "id": "R2-6"}, {"round": "R2", "roundName": "R2 BARCELLONA", "kind": "RENT", "airport": "BARCELLONA", "driver": "LUCA TONOLINI", "people": ["LUCA TONOLINI", "RICCARDO BONOMETTI", "DAVIDE DOTTA"], "pickup": "GIO 3 GIUGNO", "dropoff": "DOM 6 GIUGNO", "id": "R2-7"}, {"round": "R2", "roundName": "R2 BARCELLONA", "kind": "RENT", "airport": "BARCELLONA", "driver": "SAMUELE DONNINI", "people": ["SAMUELE DONNINI", "SANTIAGO FRASCA"], "pickup": "MERC 2 GIUGNO", "dropoff": "DOM 6 GIUGNO", "id": "R2-8"}, {"round": "R2", "roundName": "R2 BARCELLONA", "kind": "RENT", "airport": "BARCELLONA", "driver": "MARCO URANI", "people": ["MARCO URANI", "ENRICO (BOLOGNA)", "LORENZO PRITELLI", "LEONARDO CASADEI", "MATTEO GABARRINI"], "pickup": "GIO 3 GIUGNO", "dropoff": "DOM 6 GIUGNO", "id": "R2-9"}, {"round": "R2", "roundName": "R2 BARCELLONA", "kind": "VAN_PEP", "airport": null, "driver": null, "people": ["GIACOMO LAVARONI", "MATTEO (ALESSANDRIA)", "DANIELE TARQUINIO", "JOSEP ROMEU MARTINEZ", "GUILLEM ORDEIG SERRA", "FRAN"], "pickup": null, "dropoff": null, "id": "R2-10"}, {"round": "R3", "roundName": "R3 BRNO", "kind": "RENT", "airport": "BRNO", "driver": "ILARIO PASINI", "people": ["ILARIO PASINI", "DAVIDE MIGONE", "SEBASTIANO DOSSENA", "SEBASTIANO (BRESCIA)"], "pickup": "MERC 16 GIUGNO", "dropoff": "DOM 20 GIUGNO", "id": "R3-11"}, {"round": "R3", "roundName": "R3 BRNO", "kind": "RENT", "airport": "BRNO", "driver": "LUCA TONOLINI", "people": ["LUCA TONOLINI", "RICCARDO BONOMETTI", "DAVIDE DOTTA"], "pickup": "MERC 16 GIUGNO", "dropoff": "DOM 20 GIUGNO", "id": "R3-12"}, {"round": "R3", "roundName": "R3 BRNO", "kind": "RENT", "airport": "BRNO", "driver": "MARCO URANI", "people": ["MARCO URANI", "ENRICO (BOLOGNA)", "LORENZO PRITELLI", "LEONARDO CASADEI", "MATTEO GABARRINI"], "pickup": "MERC 16 GIUGNO", "dropoff": "DOM 20 GIUGNO", "id": "R3-13"}, {"round": "R3", "roundName": "R3 BRNO", "kind": "RENT", "airport": "BRNO", "driver": "SAMUELE DONNINI", "people": ["SAMUELE DONNINI", "SANTIAGO FRASCA"], "pickup": "MART 15 GIUGNO", "dropoff": "DOM 20 GIUGNO", "id": "R3-14"}, {"round": "R3", "roundName": "R3 BRNO", "kind": "RENT", "airport": "BRNO", "driver": "DA ASSEGNARE", "people": ["DANIELE TARQUINIO", "MATTEO (ALESSANDRIA)"], "pickup": "MERC 16 GIUGNO", "dropoff": "DOM 20 GIUGNO", "id": "R3-15"}, {"round": "R3", "roundName": "R3 BRNO", "kind": "RENT", "airport": "BRNO", "driver": "DA ASSEGNARE", "people": ["JOSEP ROMEU MARTINEZ", "GUILLEM ORDEIG SERRA", "FRAN"], "pickup": "MERC 16 GIUGNO", "dropoff": "DOM 20 GIUGNO", "id": "R3-16"}, {"round": "R4", "roundName": "R4 MISANO", "kind": "VAN_ILARIO", "airport": null, "driver": null, "people": ["JOSEP ROMEU MARTINEZ", "GUILLEM ORDEIG SERRA", "FRAN"], "pickup": null, "dropoff": null, "id": "R4-17"}, {"round": "R5", "roundName": "R5 MAGNY-COURS", "kind": "VAN_ILARIO", "airport": null, "driver": null, "people": ["ILARIO PASINI", "DAVIDE MIGONE", "RICCARDO BONOMETTI", "SEBASTIANO DOSSENA", "DAVIDE DOTTA", "SEBASTIANO (BRESCIA)", "LUCA TONOLINI"], "pickup": null, "dropoff": null, "id": "R5-18"}, {"round": "R6", "roundName": "R6 ARAGON", "kind": "RENT", "airport": "VALENCIA", "driver": "ILARIO PASINI", "people": ["ILARIO PASINI", "DAVIDE MIGONE", "SEBASTIANO DOSSENA", "SEBASTIANO (BRESCIA)"], "pickup": "GIO 2 SETTEMBRE", "dropoff": "DOM 5 SETTEMBRE", "id": "R6-19"}, {"round": "R6", "roundName": "R6 ARAGON", "kind": "RENT", "airport": "VALENCIA", "driver": "LUCA TONOLINI", "people": ["LUCA TONOLINI", "RICCARDO BONOMETTI", "DAVIDE DOTTA"], "pickup": "GIO 2 SETTEMBRE", "dropoff": "DOM 5 SETTEMBRE", "id": "R6-20"}, {"round": "R6", "roundName": "R6 ARAGON", "kind": "RENT", "airport": "VALENCIA", "driver": "MARCO URANI", "people": ["MARCO URANI", "ENRICO (BOLOGNA)", "LORENZO PRITELLI", "LEONARDO CASADEI", "MATTEO GABARRINI"], "pickup": "GIO 2 SETTEMBRE", "dropoff": "DOM 5 SETTEMBRE", "id": "R6-21"}, {"round": "R6", "roundName": "R6 ARAGON", "kind": "RENT", "airport": "VALENCIA", "driver": "SAMUELE DONNINI", "people": ["SAMUELE DONNINI", "SANTIAGO FRASCA"], "pickup": "MERC 1 SETTEMBRE", "dropoff": "DOM 5 SETTEMBRE", "id": "R6-22"}, {"round": "R6", "roundName": "R6 ARAGON", "kind": "VAN_PEP", "airport": null, "driver": null, "people": ["GIACOMO LAVARONI", "MATTEO (ALESSANDRIA)", "DANIELE TARQUINIO", "JOSEP ROMEU MARTINEZ", "GUILLEM ORDEIG SERRA", "FRAN"], "pickup": null, "dropoff": null, "id": "R6-23"}, {"round": "R7", "roundName": "R7 VALENCIA", "kind": "RENT", "airport": "VALENCIA", "driver": "ILARIO PASINI", "people": ["ILARIO PASINI", "DAVIDE MIGONE", "SEBASTIANO DOSSENA", "SEBASTIANO (BRESCIA)"], "pickup": "GIO 23 SETTEMBRE", "dropoff": "DOM 26 SETTEMBRE", "id": "R7-24"}, {"round": "R7", "roundName": "R7 VALENCIA", "kind": "RENT", "airport": "VALENCIA", "driver": "LUCA TONOLINI", "people": ["LUCA TONOLINI", "RICCARDO BONOMETTI", "DAVIDE DOTTA"], "pickup": "GIO 23 SETTEMBRE", "dropoff": "DOM 26 SETTEMBRE", "id": "R7-25"}, {"round": "R7", "roundName": "R7 VALENCIA", "kind": "RENT", "airport": "VALENCIA", "driver": "MARCO URANI", "people": ["MARCO URANI", "ENRICO (BOLOGNA)", "LORENZO PRITELLI", "LEONARDO CASADEI", "MATTEO GABARRINI"], "pickup": "GIO 23 SETTEMBRE", "dropoff": "DOM 26 SETTEMBRE", "id": "R7-26"}, {"round": "R7", "roundName": "R7 VALENCIA", "kind": "RENT", "airport": "VALENCIA", "driver": "SAMUELE DONNINI", "people": ["SAMUELE DONNINI", "SANTIAGO FRASCA"], "pickup": "MERC 22 SETTEMBRE", "dropoff": "DOM 26 SETTEMBRE", "id": "R7-27"}, {"round": "R7", "roundName": "R7 VALENCIA", "kind": "VAN_PEP", "airport": null, "driver": null, "people": ["GIACOMO LAVARONI", "MATTEO (ALESSANDRIA)", "DANIELE TARQUINIO", "JOSEP ROMEU MARTINEZ", "GUILLEM ORDEIG SERRA", "FRAN"], "pickup": null, "dropoff": null, "id": "R7-28"}];
+var RENTAL_ACCOUNTS = ["ILARIO PASINI","LUCA TONOLINI","MARCO URANI","SAMUELE DONNINI"];
+var RENTAL_HINT = {
+  "LISBONA": "Goldcar a Lisbona: verifica se c'è Key'n Go (nell'elenco ufficiale compare Porto, non Lisbona).",
+  "BARCELLONA": "Goldcar a Barcellona: verifica se c'è Key'n Go (non è nell'elenco ufficiale).",
+  "VALENCIA": "Valencia è tra le sedi Key'n Go indicate da Goldcar: ritiro chiavi senza banco e senza blocco deposito.",
+  "BRNO": "Goldcar non risulta presente in Repubblica Ceca: serve un'altra società (da cercare)."
+};
+
+function RentalCard(p) {
+    var c = p.c, s = p.s||{}, save = p.save, inp = p.inp, card = p.card;
+    var [booking, setBooking] = useState(s.booking||"");
+    var [price, setPrice] = useState(s.price===undefined?"":String(s.price));
+    var [cancel, setCancel] = useState(s.cancelUntil||"");
+    useEffect(function(){ setBooking(s.booking||""); setPrice(s.price===undefined?"":String(s.price)); setCancel(s.cancelUntil||""); }, [s.booking, s.price, s.cancelUntil]);
+    var status = s.status||"daprenotare";
+    var tone = status==="prenotata" ? "#4caf50" : status==="annullata" ? "#7090c0" : "#ff9800";
+    var noAcc = c.driver==="DA ASSEGNARE" ? "Nessun autista con account: scegli chi guida" : (RENTAL_ACCOUNTS.indexOf(c.driver)>=0 ? "Account Goldcar già creato" : "Account Goldcar da verificare");
+    return (
+      <div style={Object.assign({}, card, {borderColor: tone+"66", marginBottom:8})}>
+        <div style={{display:"flex",justifyContent:"space-between",gap:8,alignItems:"center",flexWrap:"wrap"}}>
+          <div style={{fontSize:14,fontWeight:800,color:"#fff"}}>🚗 {c.driver==="DA ASSEGNARE" ? "Autista da assegnare" : c.driver}</div>
+          <select value={status} onChange={function(e){ save(c.id,{status:e.target.value}); }} style={Object.assign({}, inp, {width:"auto",color:tone,fontWeight:700})}>
+            <option value="daprenotare">Da prenotare</option>
+            <option value="prenotata">Prenotata</option>
+            <option value="annullata">Annullata</option>
+          </select>
+        </div>
+        <div style={{fontSize:11,color:"#7090c0",marginTop:2}}>Ritiro {c.pickup} · riconsegna {c.dropoff} · {c.people.length} persone · {noAcc}</div>
+        <div style={{fontSize:12,color:"#c0c0d0",marginTop:4}}>👥 {c.people.join(", ")}</div>
+        <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(130px,1fr))",gap:6,marginTop:8}}>
+          <input style={inp} placeholder="N° prenotazione" value={booking} onChange={function(e){setBooking(e.target.value);}} onBlur={function(){ if (booking!==(s.booking||"")) save(c.id,{booking:booking}); }}/>
+          <input style={inp} placeholder="Prezzo € totale" inputMode="decimal" value={price} onChange={function(e){setPrice(e.target.value);}} onBlur={function(){ var v=price.replace(",","."); if (v!==String(s.price===undefined?"":s.price)) save(c.id,{price: v===""?null:parseFloat(v)}); }}/>
+          <input style={inp} placeholder="Cancellazione gratis fino a…" value={cancel} onChange={function(e){setCancel(e.target.value);}} onBlur={function(){ if (cancel!==(s.cancelUntil||"")) save(c.id,{cancelUntil:cancel}); }}/>
+        </div>
+      </div>
+    );
+  }
+
+function RentalPlanner() {
+  var [saved, setSaved] = useState({});
+  var [msg, setMsg] = useState("");
+  useEffect(function(){
+    var unsub = db.collection("rentals").onSnapshot(function(snap){
+      var o = {}; snap.docs.forEach(function(d){ o[d.id] = d.data(); }); setSaved(o);
+    }, function(e){ setMsg("Impossibile leggere i noleggi: "+e.message+" (controlla le regole Firestore)"); });
+    return function(){ unsub(); };
+  }, []);
+  function save(id, patch) {
+    db.collection("rentals").doc(id).set(patch, { merge: true }).catch(function(e){ setMsg("Salvataggio non riuscito: "+e.message); });
+  }
+  var card = {background:"#12121f",border:"1px solid #1e3a8a44",borderRadius:12,padding:14,marginBottom:12};
+  var inp = {background:"#0b0b16",border:"1px solid #1e3a8a66",borderRadius:6,color:"#e8e8f0",padding:"6px 8px",fontSize:12,width:"100%",boxSizing:"border-box"};
+  var btn = function(bg){ return {display:"inline-block",padding:"8px 12px",borderRadius:8,background:bg,color:"#fff",fontSize:12,fontWeight:700,textDecoration:"none",marginRight:6,marginTop:6}; };
+  var rounds = [];
+  RENTAL_PLAN.forEach(function(c){ if (rounds.indexOf(c.roundName)<0) rounds.push(c.roundName); });
+  var total = 0, nBooked = 0, nTotal = 0;
+  RENTAL_PLAN.forEach(function(c){
+    if (c.kind!=="RENT") return;
+    nTotal++; var s = saved[c.id]||{};
+    if (s.status==="prenotata") nBooked++;
+    if (s.status!=="annullata") total += parseFloat(s.price)||0;
+  });
+  return (
+    <div>
+      <div style={{marginBottom:12}}>
+        <div style={{fontSize:18,fontWeight:900,color:"#fff"}}>🚗 Noleggi auto</div>
+        <div style={{fontSize:11,color:"#7090c0"}}>{nBooked}/{nTotal} auto prenotate · totale inserito: {total.toFixed(2)} €</div>
+      </div>
+      {msg && <div style={{fontSize:12,color:"#ff9800",marginBottom:10}}>{msg}</div>}
+      <div style={card}>
+        <div style={{fontSize:12,color:"#c0c0d0",lineHeight:1.6}}>Priorità: <b>Goldcar con Key'n Go</b> (ritiro chiavi senza banco). Account già creati: Ilario, Luca, Marco (Urani) e Samuele. Il prezzo non si può cercare in automatico: lo inserisci tu quando prenoti e l'app fa la somma.</div>
+        <div>
+          <a href="https://www.goldcar.es/it/" target="_blank" rel="noopener noreferrer" style={btn("#c9a200")}>Goldcar</a>
+          <a href="https://goldcar.es/us/p/keyngo" target="_blank" rel="noopener noreferrer" style={btn("#1565c0")}>Key'n Go</a>
+          <a href="https://www.goldcar.es/it/uffici/" target="_blank" rel="noopener noreferrer" style={btn("#455a64")}>Sedi Goldcar</a>
+        </div>
+      </div>
+      {rounds.map(function(rn){
+        var items = RENTAL_PLAN.filter(function(c){ return c.roundName===rn; });
+        var rent = items.filter(function(c){ return c.kind==="RENT"; });
+        var others = items.filter(function(c){ return c.kind!=="RENT"; });
+        var ap = rent.length ? rent[0].airport : null;
+        return (
+          <div key={rn} style={{marginBottom:16}}>
+            <div style={{fontSize:15,fontWeight:800,color:"#fff",marginBottom:4}}>{rn}{ap ? " · ritiro a "+ap : ""}</div>
+            {ap && RENTAL_HINT[ap] && <div style={{fontSize:11,color:"#ff9800",marginBottom:6}}>⚠️ {RENTAL_HINT[ap]}</div>}
+            {rent.map(function(c){ return <RentalCard key={c.id} c={c} s={saved[c.id]} save={save} inp={inp} card={card}/>; })}
+            {others.map(function(c){
+              var label = c.kind==="UBER" ? "🚕 Uber dall'aeroporto al circuito (da valutare)" : c.kind==="VAN_PEP" ? "🚐 Furgone di Pep (8 posti), nessun noleggio" : "🚐 Furgone di Ilario (8 posti), nessun noleggio";
+              return <div key={c.id} style={Object.assign({}, card, {marginBottom:8})}>
+                <div style={{fontSize:13,fontWeight:700,color:"#e8e8f0"}}>{label}</div>
+                <div style={{fontSize:12,color:"#c0c0d0",marginTop:4}}>👥 {c.people.join(", ")}</div>
+              </div>;
+            })}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
 
 function FlightNews({ flights, userId }) {
   var key = "flightSeen_" + (userId||"");
