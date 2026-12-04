@@ -4,6 +4,7 @@
 // Dopo la prima esecuzione riuscita e un login di prova, si possono chiudere le regole Firestore (vedi SECURITY.md).
 const admin = require('firebase-admin');
 const SUFFIX = '@pasiniracing.app';
+const COMMON_PASSWORD = 'Pasini2027@';
 
 function init() {
   if (admin.apps.length) return;
@@ -23,9 +24,16 @@ module.exports = async function handler(req, res) {
     for (const d of snap.docs) {
       const p = d.data(); const id = d.id;
       const username = String(p.username || '').trim().toLowerCase();
-      const pin = String(p.pin || '').trim();
-      if (!username || pin.length < 6) { skipped.push((p.name || id) + ': username mancante o codice sotto i 6 caratteri'); continue; }
-      const user = { email: username + SUFFIX, password: pin, displayName: p.name || id, disabled: false };
+      let pin = String(p.pin || '').trim();
+      // Password comune per tutti, tranne admin e chi vede i costi (restano con il loro codice)
+      const haCosti = !!(p.canSeeCosts || (p.perms && p.perms.costs));
+      if (!p.isAdmin && !haCosti) {
+        pin = COMMON_PASSWORD;
+        if (p.pin !== COMMON_PASSWORD) await d.ref.update({ pin: COMMON_PASSWORD });
+      }
+      if (!username) { skipped.push((p.name || id) + ': username mancante'); continue; }
+      if (pin.length < 3) { skipped.push((p.name || id) + ': codice mancante o troppo corto'); continue; }
+      const user = { email: username + SUFFIX, password: pin.length >= 6 ? pin : pin + '-pr', displayName: p.name || id, disabled: false };
       try { await admin.auth().updateUser(id, user); }
       catch (e) {
         if (e.code === 'auth/user-not-found') {

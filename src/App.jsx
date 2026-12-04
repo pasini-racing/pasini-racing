@@ -13,6 +13,7 @@ if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
 const db = firebase.firestore();
 const auth = firebase.auth();
 const AUTH_DOMAIN_SUFFIX = "@pasiniracing.app";
+function authPass(p){ p=String(p||""); return p.length>=6 ? p : p+"-pr"; }
 // Cache offline: in circuito il segnale e' spesso scarso, i dati gia' caricati restano disponibili
 try { db.enablePersistence({ synchronizeTabs: true }).catch(function(){}); } catch(e) {}
 
@@ -2169,7 +2170,7 @@ function LoginScreen({ people, onLogin }) {
     if(!u||!p){setError("Inserisci username e codice");return;}
     // 1) Firebase Authentication (modalita' sicura)
     try {
-      await auth.signInWithEmailAndPassword(u+AUTH_DOMAIN_SUFFIX, p);
+      await auth.signInWithEmailAndPassword(u+AUTH_DOMAIN_SUFFIX, authPass(p));
       setError(""); return; // l'utente viene ricavato dall'App dopo il caricamento dell'anagrafica
     } catch(e) {
       if (e && (e.code==="auth/wrong-password" || e.code==="auth/invalid-credential" || e.code==="auth/user-not-found" || e.code==="auth/invalid-login-credentials")) {
