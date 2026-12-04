@@ -4433,8 +4433,15 @@ function RentalCard(p) {
         </div>
         <div style={{fontSize:11,color:"#7090c0",marginTop:2}}>Ritiro {c.pickup} · riconsegna {c.dropoff} · {c.people.length} persone · {noAcc}</div>
         <div style={{fontSize:12,color:"#c0c0d0",marginTop:4}}>👥 {c.people.join(", ")}</div>
+        {c.kind==="RENT" && (
+          <div style={{marginTop:6}}>
+            <a href="https://www.goldcar.es/it/" target="_blank" rel="noopener noreferrer" style={{display:"inline-block",padding:"6px 10px",borderRadius:8,background:"#b8860b",color:"#fff",fontSize:11,fontWeight:700,textDecoration:"none",marginRight:6}}>Cerca su Goldcar</a>
+            <a href={"https://www.google.com/search?q="+encodeURIComponent("noleggio auto "+(c.airport||"")+" aeroporto")} target="_blank" rel="noopener noreferrer" style={{display:"inline-block",padding:"6px 10px",borderRadius:8,background:"#334155",color:"#fff",fontSize:11,fontWeight:700,textDecoration:"none",marginRight:6}}>Confronta prezzi</a>
+            <button onClick={function(){ var t="Noleggio "+(c.airport||"")+" · ritiro "+c.pickup+" · riconsegna "+c.dropoff+" · autista "+c.driver+" · "+c.people.length+" persone"; try{ navigator.clipboard.writeText(t); }catch(e){} }} style={{padding:"6px 10px",borderRadius:8,border:"none",background:"#1e3a8a",color:"#fff",fontSize:11,fontWeight:700,cursor:"pointer"}}>Copia riepilogo</button>
+          </div>
+        )}
         <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(130px,1fr))",gap:6,marginTop:8}}>
-          <input style={inp} placeholder="N° prenotazione" value={booking} onChange={function(e){setBooking(e.target.value);}} onBlur={function(){ if (booking!==(s.booking||"")) save(c.id,{booking:booking}); }}/>
+          <input style={inp} placeholder="N° prenotazione" value={booking} onChange={function(e){setBooking(e.target.value);}} onBlur={function(){ if (booking!==(s.booking||"")) save(c.id, booking && (s.status||"daprenotare")==="daprenotare" ? {booking:booking, status:"prenotata"} : {booking:booking}); }}/>
           <input style={inp} placeholder="Prezzo € totale" inputMode="decimal" value={price} onChange={function(e){setPrice(e.target.value);}} onBlur={function(){ var v=price.replace(",","."); if (v!==String(s.price===undefined?"":s.price)) save(c.id,{price: v===""?null:parseFloat(v)}); }}/>
           <input style={inp} placeholder="Cancellazione gratis fino a…" value={cancel} onChange={function(e){setCancel(e.target.value);}} onBlur={function(){ if (cancel!==(s.cancelUntil||"")) save(c.id,{cancelUntil:cancel}); }}/>
         </div>
