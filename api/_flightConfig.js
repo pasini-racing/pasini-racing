@@ -16,14 +16,16 @@ function arriveByOf(transferMin, tzShiftH) {
 function dayBefore(iso) { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() - 1); return d.toISOString().slice(0, 10); }
 function everyDaysFor(outDate) {
   const days = (new Date(outDate + 'T12:00:00Z') - Date.now()) / 86400000;
-  if (days > 180) return 7;
-  if (days > 90) return 5;
+  if (days > 240) return 30;
+  if (days > 150) return 14;
+  if (days > 90) return 7;
   if (days > 45) return 3;
   return 1;
 }
 
 // Gare: destinazione aerea, date, tragitto aeroporto-circuito, orario minimo del ritorno.
 const ROUNDS = {
+  T1: { name: 'T1 Test Estoril', to: 'LIS', out: '2027-04-19', ret: '2027-04-22', transferMin: 35, tzShiftH: -1, minReturnDep: '19:30', arriveBy: '20:00' },
   R1: { name: 'R1 Estoril',    to: 'LIS', out: '2027-04-29', ret: '2027-05-02', transferMin: 35, tzShiftH: -1, minReturnDep: '21:10' },
   R2: { name: 'R2 Barcellona', to: 'BCN', out: '2027-06-03', ret: '2027-06-06', transferMin: 45, tzShiftH: 0,  minReturnDep: '21:15' },
   R3: { name: 'R3 Brno',       to: 'BRQ', out: '2027-06-16', ret: '2027-06-20', transferMin: 20, tzShiftH: 0,  minReturnDep: '20:50' },
@@ -33,54 +35,44 @@ const ROUNDS = {
   // R5 Magny-Cours: da Brescia si va in auto, per gli altri da decidere (nessun aeroporto comodo): non cercata.
 };
 
-// Gruppi di partenza per gara. early = persone disposte ad arrivare il giorno prima (cerca anche il giorno prima).
-const BGY_WHO = ['Ilario', 'Luca', 'Davide Migone', 'Riccardo', 'Sebastiano (Brescia)', 'Dossena', 'Dotta', 'Lavaroni', 'Matteo (Alessandria)'];
-const BLQ_WHO = ['Urani', 'Gabarrini', 'Pritelli', 'Casadei', 'Enrico', 'Cevolani'];
-const PLAN = {
-  R1: [
-    { from: 'BGY', label: 'Brescia / Bergamo', who: BGY_WHO, early: ['Ilario', 'Riccardo'] },
-    { from: 'BLQ', label: 'Bologna', who: BLQ_WHO.concat(['Corsini (se parte da Bologna)']), early: ['Samuele', 'Santiago'] },
-    { from: 'BCN', label: 'Barcellona', who: ['Pep', 'Fran', 'Guillem'] },
-    { from: 'FCO', label: 'Roma', who: ['Tarquinio'] },
-    { from: 'PSA', label: 'Pisa (Corsini)', who: ['Corsini'] },
-    { from: 'FLR', label: 'Firenze (Corsini)', who: ['Corsini'] }
-  ],
-  R2: [
-    { from: 'BGY', label: 'Brescia / Bergamo', who: BGY_WHO, early: ['Ilario', 'Riccardo'] },
-    { from: 'BLQ', label: 'Bologna', who: BLQ_WHO, early: ['Samuele', 'Santiago'] },
-    { from: 'FCO', label: 'Roma', who: ['Tarquinio'] }
-  ],
-  R3: [
-    { from: 'BGY', label: 'Brescia / Bergamo', who: BGY_WHO, early: ['Ilario', 'Riccardo'] },
-    { from: 'BLQ', label: 'Bologna', who: BLQ_WHO, early: ['Samuele', 'Santiago'] },
-    { from: 'BCN', label: 'Barcellona', who: ['Pep', 'Fran', 'Guillem'] },
-    { from: 'FCO', label: 'Roma', who: ['Tarquinio'] }
-  ],
-  R4: [
-    { from: 'BCN', label: 'Barcellona', who: ['Pep', 'Fran', 'Guillem'] }
-  ],
-  R6: [
-    { from: 'BGY', label: 'Brescia / Bergamo', who: BGY_WHO, early: ['Ilario', 'Riccardo'] },
-    { from: 'BLQ', label: 'Bologna', who: BLQ_WHO, early: ['Samuele', 'Santiago'] },
-    { from: 'FCO', label: 'Roma', who: ['Tarquinio'] }
-  ],
-  R7: [
-    { from: 'BGY', label: 'Brescia / Bergamo', who: BGY_WHO, early: ['Ilario', 'Riccardo'] },
-    { from: 'BLQ', label: 'Bologna', who: BLQ_WHO, early: ['Samuele', 'Santiago'] },
-    { from: 'FCO', label: 'Roma', who: ['Tarquinio'] }
-  ]
+// Gruppi di partenza: scelti in base a DOVE ABITA ciascuno (indirizzi di casa del file Team_2027_completo).
+// from = tutti gli aeroporti ragionevoli da quella zona (cerca il migliore tra loro in UNA ricerca sola).
+// drive = minuti di macchina da casa a ogni aeroporto (STIMA media del gruppo): servono a scegliere il volo che conviene davvero.
+// early = persone disposte ad arrivare il giorno prima (cerca anche il giorno prima).
+const CL = {
+  LOM: { from: 'MXP,LIN,BGY,VRN,VCE', key: 'LOM', label: 'Brescia / Cremona', who: ['Ilario', 'Luca', 'Davide Migone', 'Riccardo', 'Sebastiano (Brescia)', 'Dossena', 'Dotta'], early: ['Ilario', 'Riccardo'], drive: { MXP: 100, LIN: 80, BGY: 45, VRN: 50, VCE: 120 } },
+  ALE: { from: 'MXP,TRN,BGY', key: 'ALE', label: 'Alessandria', who: ['Matteo (Alessandria)'], drive: { MXP: 80, TRN: 80, BGY: 105 } },
+  PDN: { from: 'TSF,VCE,TRS', key: 'PDN', label: 'Pordenone', who: ['Lavaroni'], drive: { TSF: 55, VCE: 65, TRS: 75 } },
+  MAR: { from: 'AOI,RMI,BLQ,PSR,FCO,FLR', key: 'MAR', label: 'Marche (Ancona / Pesaro)', who: ['Samuele', 'Santiago', 'Gabarrini', 'Urani'], early: ['Samuele', 'Santiago'], drive: { AOI: 40, RMI: 80, BLQ: 130, PSR: 120, FCO: 190, FLR: 170 } },
+  EMR: { from: 'BLQ,RMI,FRL,PMF', key: 'EMR', label: 'Bologna / Romagna', who: ['Enrico', 'Cevolani', 'Pritelli', 'Casadei'], drive: { BLQ: 60, RMI: 70, FRL: 60, PMF: 70 } },
+  ABR: { from: 'PSR,FCO,CIA', key: 'ABR', label: 'Abruzzo', who: ['Tarquinio'], drive: { PSR: 70, FCO: 175, CIA: 170 } },
+  TOS: { from: 'FLR,PSA', key: 'TOS', label: 'Toscana (Corsini)', who: ['Corsini'], drive: { FLR: 20, PSA: 55 } },
+  BCN: { from: 'BCN', key: 'BCN', label: 'Barcellona', who: ['Pep', 'Fran', 'Guillem'], drive: {} }
 };
+const ITA = ['LOM', 'ALE', 'PDN', 'MAR', 'EMR', 'ABR'];
+const PLAN_KEYS = {
+  T1: ITA.concat(['BCN']),
+  R1: ITA.concat(['BCN', 'TOS']),
+  R2: ITA,
+  R3: ITA.concat(['BCN']),
+  R4: ['BCN'],
+  R6: ITA,
+  R7: ITA
+};
+const PLAN = {};
+Object.keys(PLAN_KEYS).forEach(function (code) { PLAN[code] = PLAN_KEYS[code].map(function (k) { return CL[k]; }); });
 
 const ROUTES = [];
 Object.keys(PLAN).forEach(function (code) {
   const R = ROUNDS[code];
   PLAN[code].forEach(function (g) {
     if (g.from === R.to) return;
-    const base = { round: R.name, from: g.from, to: R.to, group: g.label, who: g.who, transferMin: R.transferMin, tzShiftH: R.tzShiftH, minReturnDep: R.minReturnDep };
-    ROUTES.push(Object.assign({ id: code + '-' + g.from + '-' + R.to, outDate: R.out, retDate: R.ret, arriveBy: arriveByOf(R.transferMin, R.tzShiftH), everyDays: everyDaysFor(R.out) }, base));
+    const gk = g.key || g.from;
+    const base = { round: R.name, from: g.from, to: R.to, group: g.label, who: g.who, transferMin: R.transferMin, tzShiftH: R.tzShiftH, minReturnDep: R.minReturnDep, drive: g.drive || {} };
+    ROUTES.push(Object.assign({ id: code + '-' + gk + '-' + R.to, outDate: R.out, retDate: R.ret, arriveBy: R.arriveBy || arriveByOf(R.transferMin, R.tzShiftH), everyDays: everyDaysFor(R.out) }, base));
     if (g.early) {
       const eo = dayBefore(R.out);
-      ROUTES.push(Object.assign({ id: code + '-' + g.from + '-' + R.to + '-E', outDate: eo, retDate: R.ret, arriveBy: '22:00', everyDays: everyDaysFor(eo), early: true }, base, { who: g.early, group: g.label + ' · arrivo il giorno prima' }));
+      ROUTES.push(Object.assign({ id: code + '-' + gk + '-' + R.to + '-E', outDate: eo, retDate: R.ret, arriveBy: '22:00', everyDays: everyDaysFor(eo), early: true }, base, { who: g.early, group: g.label + ' · arrivo il giorno prima' }));
     }
   });
 });

@@ -17,6 +17,7 @@ function init() {
 
 function hhmm(s) { const m = String(s || '').match(/(\d{2}):(\d{2})/); return m ? m[1] + ':' + m[2] : ''; }
 function dateOf(s) { const m = String(s || '').match(/^(\d{4}-\d{2}-\d{2})/); return m ? m[1] : ''; }
+function dayBeforeIso(iso) { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() - 1); return d.toISOString().slice(0, 10); }
 function legOf(opt) {
   const f = (opt && opt.flights) || [];
   if (!f.length) return null;
@@ -31,7 +32,7 @@ function allOptions(j) { return [].concat((j && j.best_flights) || [], (j && j.o
 
 function skyscannerUrl(r) {
   const d = function (iso) { return iso.slice(2, 4) + iso.slice(5, 7) + iso.slice(8, 10); };
-  return 'https://www.skyscanner.it/trasporti/voli/' + r.from.toLowerCase() + '/' + r.to.toLowerCase() + '/' + d(r.outDate) + '/' + d(r.retDate) + '/?adultsv2=1&currency=EUR';
+  return 'https://www.skyscanner.it/trasporti/voli/' + String(r.from).split(',')[0].toLowerCase() + '/' + r.to.toLowerCase() + '/' + d(r.outDate) + '/' + d(r.retDate) + '/?adultsv2=1&currency=EUR';
 }
 function ryanairUrl(r) {
   return 'https://www.ryanair.com/it/it/trip/flights/select?adults=1&teens=0&children=0&infants=0&dateOut=' + r.outDate + '&dateIn=' + r.retDate + '&isReturn=true&originIata=' + r.from + '&destinationIata=' + r.to;
@@ -62,22 +63,46 @@ async function checkRoute(r, maxPrice, counter, canCall) {
   if (!opts.length) { out.note = 'Voli non ancora in vendita per queste date'; return out; }
   out.status = 'onsale';
   const withLeg = opts.map(function (o) { return { o: o, out: legOf(o) }; }).filter(function (x) { return x.out; });
+  const EUR_PER_DRIVE_MIN = 0.6; // costo stimato di 1 minuto di macchina all'aeroporto (andata + ritorno)
+  const driveOf = function (x) { return (r.drive && r.drive[x.out.fromAirport]) || 0; };
+  const scoreOf = function (x) { return x.o.price + driveOf(x) * EUR_PER_DRIVE_MIN; };
   const arrOk = withLeg.filter(function (x) { return dateOf(x.out.arrTime) === r.outDate && hhmm(x.out.arrTime) <= r.arriveBy; })
-    .sort(function (a, b) { return a.o.price - b.o.price; });
+    .sort(function (a, b) { return scoreOf(a) - scoreOf(b); });
   const cheapestAny = withLeg.slice().sort(function (a, b) { return a.o.price - b.o.price; })[0];
   out.cheapestAnyPrice = cheapestAny ? cheapestAny.o.price : null;
-  const pick = arrOk[0] || cheapestAny;
-  const best = { price: pick.o.price, out: pick.out, okOut: !!arrOk[0], ret: null, okRet: false };
-  if (pick.o.departure_token && canCall()) {
-    counter.n++;
-    const k = await serp({ departure_id: r.from, arrival_id: r.to, outbound_date: r.outDate, return_date: r.retDate, type: '1', stops: '1', departure_token: pick.o.departure_token });
-    const rets = allOptions(k).map(function (o) { return { o: o, leg: legOf(o) }; }).filter(function (x) { return x.leg && dateOf(x.leg.depTime) === r.retDate; });
-    const good = rets.filter(function (x) { return hhmm(x.leg.depTime) >= r.minReturnDep; }).sort(function (a, b) { return a.o.price - b.o.price; })[0];
-    const any = rets.sort(function (a, b) { return a.o.price - b.o.price; })[0];
-    const rp = good || any;
-    if (rp) { best.ret = rp.leg; best.okRet = !!good; best.price = rp.o.price; }
-    const gf2 = k.search_metadata && k.search_metadata.google_flights_url;
-    if (gf2) out.links.google = gf2;
+  // Nessun volo utile la mattina del giorno gara: cerca da solo quello del giorno prima (arrivo entro le 22:00).
+  if (!arrOk.length && !r.early && !r.noFallback) {
+    const eo = dayBeforeIso(r.outDate);
+    const r2 = Object.assign({}, r, { outDate: eo, arriveBy: '22:00', noFallback: true, early: true });
+    const res2 = await checkRoute(r2, maxPrice, counter, canCall);
+    if (res2 && res2.status === 'onsale' && res2.best && res2.best.okOut) {
+      res2.id = r.id; res2.early = false; res2.dayBefore = true; res2.arriveBy = '22:00';
+      res2.note = 'Nessun volo utile la mattina del ' + r.outDate + ': proposta la partenza della sera prima (' + eo + '). Serve 1 notte di hotel in piu.';
+      return res2;
+    }
+    out.note = 'Nessun volo utile la mattina del giorno gara, e nemmeno la sera prima.';
+  }
+  // Prova fino a 2 andate: la migliore per punteggio (prezzo + macchina); la seconda solo se la prima non ha un ritorno valido.
+  const cands = arrOk.length ? arrOk.slice(0, 2) : [cheapestAny];
+  let best = null;
+  for (let ci = 0; ci < cands.length; ci++) {
+    const pick = cands[ci];
+    const cand = { price: pick.o.price, out: pick.out, okOut: !!arrOk[0], ret: null, okRet: false, driveMin: driveOf(pick), score: Math.round(scoreOf(pick)) };
+    if (pick.o.departure_token && canCall()) {
+      counter.n++;
+      const k = await serp({ departure_id: r.from, arrival_id: r.to, outbound_date: r.outDate, return_date: r.retDate, type: '1', stops: '1', departure_token: pick.o.departure_token });
+      let rets = allOptions(k).map(function (o) { return { o: o, leg: legOf(o) }; }).filter(function (x) { return x.leg && dateOf(x.leg.depTime) === r.retDate; });
+      const same = rets.filter(function (x) { return x.leg.toAirport === pick.out.fromAirport; });
+      if (same.length) rets = same;
+      const good = rets.filter(function (x) { return hhmm(x.leg.depTime) >= r.minReturnDep; }).sort(function (a, b) { return a.o.price - b.o.price; })[0];
+      const any = rets.sort(function (a, b) { return a.o.price - b.o.price; })[0];
+      const rp = good || any;
+      if (rp) { cand.ret = rp.leg; cand.okRet = !!good; cand.price = rp.o.price; cand.score = Math.round(rp.o.price + driveOf(pick) * EUR_PER_DRIVE_MIN); }
+      const gf2 = k.search_metadata && k.search_metadata.google_flights_url;
+      if (gf2) out.links.google = gf2;
+    }
+    if (!best || (cand.okRet && !best.okRet)) best = cand;
+    if (cand.okRet) break;
   }
   best.inBudget = best.price <= maxPrice;
   best.allOk = best.okOut && best.okRet && best.inBudget;
